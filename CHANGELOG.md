@@ -6,6 +6,26 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-07
+
+### Changed
+- **Rewritten in Rust** (egui, `windows-sys`): NetShift is now a single self-contained `.exe` of about 7 MB, with no
+  Python runtime, DLLs or VC++ redistributable, near-instant startup and lower memory use.
+- Native builds for **x64 and ARM64**; the installer picks the right one.
+- System tray uses the Win32 notification icon directly (no extra dependency).
+
+### Kept
+- Every 1.5 feature: adapters, IPv4/IPv6 configuration, presets, history and undo, Windows VPN, tray menu,
+  network tools (ping, traceroute, scan, ports, capture, DNS, subnet calculator, system commands), themes,
+  French/English interface, read-only mode without administrator rights.
+- `presets.json`, `history.json` and `settings.json` from 1.x are read unchanged (window size included).
+- Same installer `AppId`: installing 2.0 replaces 1.x.
+
+### Fixed
+- The "All" port list (1-65535) no longer exceeds the old 10,000-port limit.
+- Traceroute shows the round-trip time of intermediate hops.
+- The window is placed inside the screen work area (never under the taskbar).
+
 ## [1.5.0] - 2026-10-20
 
 ### Added

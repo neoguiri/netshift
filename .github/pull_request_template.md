@@ -8,7 +8,7 @@
 
 ## Checklist
 
-- [ ] `ruff check .` and `pytest` pass
+- [ ] `cargo clippy -- -D warnings` and `cargo test` pass
 - [ ] Tested on Windows (version: …), elevated if the change touches system settings
 - [ ] `CHANGELOG.md` updated under *Unreleased*
 - [ ] Screenshots attached for UI changes

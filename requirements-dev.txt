@@ -1,5 +1,0 @@
--r requirements.txt
-pytest>=8
-ruff>=0.6
-pyinstaller>=6
-pillow>=12.3.0  # scripts/make_screenshots.py

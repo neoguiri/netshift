@@ -1,20 +1,11 @@
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-.pytest_cache/
-.ruff_cache/
+# Build Rust
+/target/
+/dist/
 
-# Build (PyInstaller)
-build/
-dist/
-*.spec
-
-# User data: presets, history, settings
+# Données utilisateur (mode portable) : presets, historique, réglages
 data/
 
-# OS / editors
+# OS / éditeurs
 Thumbs.db
 desktop.ini
 .vscode/
