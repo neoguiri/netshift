@@ -1,0 +1,47 @@
+[package]
+name = "netshift"
+version = "2.0.0"
+edition = "2021"
+description = "Modern Windows GUI to manage network adapter IP configurations, presets, VPN and network tools."
+license = "MIT"
+authors = ["neoguiri"]
+build = "build.rs"
+
+[[bin]]
+name = "NetShift"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { version = "0.31", default-features = false, features = ["default_fonts", "glow", "accesskit"] }
+egui_extras = { version = "0.31", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+flate2 = "1"
+image = { version = "0.25", default-features = false, features = ["png"] }
+rfd = "0.15"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+raw-window-handle = "0.6"
+
+[dependencies.windows-sys]
+version = "0.59"
+features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Graphics_Gdi",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_Networking_WinSock",
+    "Win32_System_IO",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Registry",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+]
+
+[build-dependencies]
+embed-resource = "3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true

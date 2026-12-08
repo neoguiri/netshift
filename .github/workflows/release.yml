@@ -10,29 +10,32 @@ permissions:
 
 jobs:
   build:
-    name: Build NetShift.exe + installer
+    name: Build NetShift.exe (x64 + ARM64) + installer
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          python-version: "3.12"
-      - name: Install
-        run: python -m pip install -r requirements.txt pyinstaller
+          targets: x86_64-pc-windows-msvc, aarch64-pc-windows-msvc
       - name: Version
         id: version
         shell: pwsh
         run: |
-          $v = python -c "import netshift; print(netshift.__version__)"
+          $v = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"(.+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
           if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$v") {
             throw "Le tag $env:GITHUB_REF_NAME ne correspond pas à la version du code ($v)"
           }
           "value=$v" >> $env:GITHUB_OUTPUT
-      - name: Build executable
-        run: >
-          pyinstaller --noconfirm --onefile --windowed --uac-admin --name NetShift
-          --icon assets/netshift.ico --add-data "assets;assets" --collect-all customtkinter --collect-submodules pystray --collect-submodules netshift
-          NetShift.pyw
+      - name: Build executables
+        shell: pwsh
+        run: |
+          cargo build --release --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { throw "build x64" }
+          cargo build --release --target aarch64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { throw "build arm64" }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target\x86_64-pc-windows-msvc\release\NetShift.exe dist\NetShift-x64.exe
+          Copy-Item target\aarch64-pc-windows-msvc\release\NetShift.exe dist\NetShift-arm64.exe
       - name: Build installer
         shell: pwsh
         run: |
@@ -48,6 +51,9 @@ jobs:
           $app = "$env:ProgramFiles\NetShift"
           foreach ($f in "NetShift.exe", "unins000.exe", "LICENSE.txt") {
             if (-not (Test-Path "$app\$f")) { throw "Fichier manquant après installation : $f" }
+          }
+          if ((Get-Item "$app\NetShift.exe").VersionInfo.FileVersion -ne "${{ steps.version.outputs.value }}") {
+            throw "Version de NetShift.exe inattendue"
           }
           $lnk = Get-ChildItem "$env:ProgramData\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter "NetShift.lnk"
           if (-not $lnk) { throw "Raccourci du menu Démarrer manquant" }
@@ -74,6 +80,7 @@ jobs:
         with:
           files: |
             dist/NetShift-Setup-${{ steps.version.outputs.value }}.exe
-            dist/NetShift.exe
+            dist/NetShift-x64.exe
+            dist/NetShift-arm64.exe
             dist/SHA256SUMS.txt
           generate_release_notes: true
